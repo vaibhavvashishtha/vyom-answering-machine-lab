@@ -12,9 +12,12 @@ test('Q1 a matching question returns ok with answer, category and source id', ()
 });
 
 test('Q2 no match returns the fixed no_match answer with null category and source', () => {
-  assert.deepEqual(getAnswer('what is the weather today'), {
+  // final branch: the response also carries confidence, citations and reasons.
+  const r = getAnswer('what is the weather today');
+  assert.deepEqual({ status: r.status, answer: r.answer, category: r.category, sourceId: r.sourceId }, {
     status: 'no_match', answer: NO_MATCH_ANSWER, category: null, sourceId: null,
   });
+  assert.deepEqual(r.citations, []);
 });
 
 test('Q3 empty or blank questions are invalid', () => {

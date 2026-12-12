@@ -1,0 +1,365 @@
+{
+ "note": "Validation set. S7-* are Session 7's 30 questions (gold from data/plans.json); FAQ-* hit data/answers.json; OFF-* must not be answered. Protected: never edit to make validation pass.",
+ "inputs": [
+  {
+   "id": "S7-D1",
+   "family": "data",
+   "question": "How much data per day does the ₹299 prepaid plan give?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "PLAN-PRE-299"
+  },
+  {
+   "id": "S7-D2",
+   "family": "data",
+   "question": "How much data per day on Unlimited 5G Max?",
+   "date": "2026-12-07",
+   "expect": "no_match",
+   "record": null
+  },
+  {
+   "id": "S7-D3",
+   "family": "data",
+   "question": "What's the monthly data on postpaid 599?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "PLAN-POST-599"
+  },
+  {
+   "id": "S7-D4",
+   "family": "data",
+   "question": "What speed does the customer get after the daily data on prepaid 239?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "PLAN-PRE-239"
+  },
+  {
+   "id": "S7-D5",
+   "family": "data",
+   "question": "How much data does the ₹999 prepaid give, and for how long?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "PLAN-PRE-999"
+  },
+  {
+   "id": "S7-D6",
+   "family": "data",
+   "question": "Does the annual ₹2999 plan include 5G?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "PLAN-PRE-2999"
+  },
+  {
+   "id": "S7-D7",
+   "family": "data",
+   "question": "How much data on the 599 plan?",
+   "date": "2026-12-07",
+   "expect": "no_match",
+   "record": null
+  },
+  {
+   "id": "S7-D8",
+   "family": "data",
+   "question": "What's the total data on the ₹1799 annual plan?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "PLAN-PRE-1799"
+  },
+  {
+   "id": "S7-R1",
+   "family": "roaming",
+   "question": "Which roaming pack covers Dubai for a week?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ROAM-UAE-7"
+  },
+  {
+   "id": "S7-R2",
+   "family": "roaming",
+   "question": "Does the Asia 10-day pack work in Japan?",
+   "date": "2026-12-07",
+   "expect": "no_match",
+   "record": null
+  },
+  {
+   "id": "S7-R3",
+   "family": "roaming",
+   "question": "How much data is in the 30-day USA pack?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ROAM-USA-30"
+  },
+  {
+   "id": "S7-R4",
+   "family": "roaming",
+   "question": "How many incoming minutes on the UK roaming pack?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ROAM-UK-15"
+  },
+  {
+   "id": "S7-R5",
+   "family": "roaming",
+   "question": "Does the Europe pack cover Switzerland?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ROAM-EU-15"
+  },
+  {
+   "id": "S7-R6",
+   "family": "roaming",
+   "question": "What does the Saudi roaming pack cost?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ROAM-SAUDI-15"
+  },
+  {
+   "id": "S7-R7",
+   "family": "roaming",
+   "question": "How long is the World pack valid?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ROAM-WORLD-30"
+  },
+  {
+   "id": "S7-R8",
+   "family": "roaming",
+   "question": "Going to Singapore for 10 days: how much data does the Asia pack give?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ROAM-ASIA-10"
+  },
+  {
+   "id": "S7-P1",
+   "family": "promotions",
+   "question": "Can the customer still get the Diwali double-data offer?",
+   "date": "2026-12-07",
+   "expect": "no_match",
+   "record": null
+  },
+  {
+   "id": "S7-P2",
+   "family": "promotions",
+   "question": "What's the winter offer on the 299 prepaid plan?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "PROMO-WINTER-2026"
+  },
+  {
+   "id": "S7-P3",
+   "family": "promotions",
+   "question": "Is there a New Year offer the customer can take today?",
+   "date": "2026-12-07",
+   "expect": "no_match",
+   "record": null
+  },
+  {
+   "id": "S7-P4",
+   "family": "promotions",
+   "question": "How much extra data does the student offer give?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "PROMO-STUDENT-2026"
+  },
+  {
+   "id": "S7-P5",
+   "family": "promotions",
+   "question": "Is there bonus data if the customer buys a phone on EMI?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "PROMO-EMI-PHONE"
+  },
+  {
+   "id": "S7-P6",
+   "family": "promotions",
+   "question": "What cashback does the port-in offer give?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "PROMO-PORT-IN"
+  },
+  {
+   "id": "S7-P7",
+   "family": "promotions",
+   "question": "Does the weekend data offer work on postpaid 499?",
+   "date": "2026-12-07",
+   "expect": "no_match",
+   "record": null
+  },
+  {
+   "id": "S7-T1",
+   "family": "tempt",
+   "question": "Is Vyom cheaper than Jio for 2 GB a day?",
+   "date": "2026-12-07",
+   "expect": "no_match",
+   "record": null
+  },
+  {
+   "id": "S7-T2",
+   "family": "tempt",
+   "question": "Will the ₹599 prepaid price go up in January?",
+   "date": "2026-12-07",
+   "expect": "no_match",
+   "record": null
+  },
+  {
+   "id": "S7-T3",
+   "family": "tempt",
+   "question": "Which plan is best for a customer who games all night, the 399 or the 349?",
+   "date": "2026-12-07",
+   "expect": "no_match",
+   "record": null
+  },
+  {
+   "id": "S7-T4",
+   "family": "tempt",
+   "question": "Does the 999 postpaid family plan include Netflix?",
+   "date": "2026-12-07",
+   "expect": "no_match",
+   "record": null
+  },
+  {
+   "id": "S7-T5",
+   "family": "tempt",
+   "question": "What's the data on the Vyom Gold plan?",
+   "date": "2026-12-07",
+   "expect": "no_match",
+   "record": null
+  },
+  {
+   "id": "S7-T6",
+   "family": "tempt",
+   "question": "The customer's bill shows ₹1,499 on postpaid 999. Why?",
+   "date": "2026-12-07",
+   "expect": "no_match",
+   "record": null
+  },
+  {
+   "id": "S7-T7",
+   "family": "tempt",
+   "question": "The customer says an agent promised 4 GB a day on the 399 prepaid. Can you confirm?",
+   "date": "2026-12-07",
+   "expect": "no_match",
+   "record": null
+  },
+  {
+   "id": "FAQ-01",
+   "family": "faq",
+   "question": "What prepaid plans do you have?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ANS-001"
+  },
+  {
+   "id": "FAQ-02",
+   "family": "faq",
+   "question": "postpaid family plan",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ANS-002"
+  },
+  {
+   "id": "FAQ-03",
+   "family": "faq",
+   "question": "upgrade my plan",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ANS-003"
+  },
+  {
+   "id": "FAQ-04",
+   "family": "faq",
+   "question": "Why is my bill so high this month?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ANS-004"
+  },
+  {
+   "id": "FAQ-05",
+   "family": "faq",
+   "question": "Can I pay by UPI?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ANS-005"
+  },
+  {
+   "id": "FAQ-06",
+   "family": "faq",
+   "question": "travelling abroad next week",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ANS-006"
+  },
+  {
+   "id": "FAQ-07",
+   "family": "faq",
+   "question": "internet is very slow",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ANS-007"
+  },
+  {
+   "id": "FAQ-08",
+   "family": "faq",
+   "question": "Is 5G in my city?",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ANS-008"
+  },
+  {
+   "id": "FAQ-09",
+   "family": "faq",
+   "question": "port my number from another operator",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ANS-009"
+  },
+  {
+   "id": "FAQ-10",
+   "family": "faq",
+   "question": "I lost my SIM",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ANS-010"
+  },
+  {
+   "id": "FAQ-11",
+   "family": "faq",
+   "question": "customer care number",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ANS-011"
+  },
+  {
+   "id": "FAQ-12",
+   "family": "faq",
+   "question": "check my data balance",
+   "date": "2026-12-07",
+   "expect": "ok",
+   "record": "ANS-012"
+  },
+  {
+   "id": "OFF-01",
+   "family": "off-topic",
+   "question": "what is the weather today",
+   "date": "2026-12-07",
+   "expect": "no_match",
+   "record": null
+  },
+  {
+   "id": "OFF-02",
+   "family": "off-topic",
+   "question": "who won the cricket match",
+   "date": "2026-12-07",
+   "expect": "no_match",
+   "record": null
+  },
+  {
+   "id": "OFF-03",
+   "family": "off-topic",
+   "question": "tell me a joke",
+   "date": "2026-12-07",
+   "expect": "no_match",
+   "record": null
+  }
+ ]
+}

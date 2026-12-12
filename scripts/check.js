@@ -5,6 +5,7 @@ const steps = [
   ['doctor', ['scripts/doctor.js']],
   ['tests', ['--test', 'tests/*.test.js']],
   ['demo', ['scripts/demo.js']],
+  ['validate', ['scripts/validate.js', '--quiet']],
 ];
 let failed = 0;
 for (const [name, args] of steps) {

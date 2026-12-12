@@ -20,14 +20,14 @@
   #submit { background: var(--navy); color: #fff; }
   #cancel { background: transparent; color: var(--navy); }
   button:disabled { opacity: .5; cursor: default; }
-  #meta { margin-top: 8px; font-size: 14px; min-height: 21px; }
+  #meta { margin-top: 8px; font-size: 14px; min-height: 21px; white-space: pre-line; }
   .ok { color: var(--green); } .warn { color: var(--amber); } .err { color: var(--red); }
 </style>
 </head>
 <body>
 <main>
   <h1>Vyom's Answering Machine</h1>
-  <p class="sub">Ask about plans, bills, roaming, network or your account. Every answer comes from Vyom's own records.</p>
+  <p class="sub">Ask about plans, bills, roaming, network or your account. Every answer comes from Vyom's own records, with the record it came from.</p>
 
   <form id="form">
     <label for="query">Your question</label>
@@ -67,10 +67,12 @@
       const body = await res.json();
       if (body.status === 'ok') {
         answer.value = body.answer;
-        setMeta('Category: ' + body.category + ' · Source: ' + body.sourceId, 'ok');
+        const cites = (body.citations || []).map((c) => c.recordId + ' · ' + c.field + ' · v' + c.version).join('  |  ');
+        setMeta('Category: ' + body.category + ' · Source: ' + body.sourceId + ' · Confidence: ' + body.confidence
+          + (cites ? '\nCites: ' + cites : ''), 'ok');
       } else if (body.status === 'no_match') {
         answer.value = body.answer;
-        setMeta('No matching record.', 'warn');
+        setMeta('No matching record' + (body.reasons && body.reasons.length ? ': ' + body.reasons.join('; ') : '.'), 'warn');
       } else {
         answer.value = '';
         setMeta(body.error || 'Something went wrong.', 'err');

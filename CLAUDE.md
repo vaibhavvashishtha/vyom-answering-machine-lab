@@ -6,17 +6,21 @@ with its category and record id. Lab exercise for upGrad AI-Native Full-Stack.
 ## Run
 - `npm run doctor` checks Node 22+ and the data. `npm test` runs every test (node:test, no install needed).
 - `npm start` serves the UI and API on http://localhost:4500. `npm run ask -- "question"` uses the CLI.
-- `npm run demo` runs sample questions. `npm run check` = doctor + tests.
+- `npm run demo` runs sample questions. `npm run check` = doctor + tests + demo + validate.
+- `final` branch: `npm run validate`, `npm run sweep`, `npm run task -- T-801`, `npm run scope`. Read `docs/06-final.md`.
 
 ## Layout
 `backend/server.js` (HTTP only) → `backend/services/queryService` (validate, shape) →
 `backend/services/utilityService` (the only code that reads the JSON). UI in `ui/index.html`, CLI in `cli/ask.js`.
-Each service has a `.md` next to it: read it before changing that service.
+Each service has a `.md` next to it: read it before changing that service. On `final`, `vectorService` (embeddings,
+cosine) and `catalogueService` (`data/plans.json`, citations, checks) join them.
 
 ## Rules
 - Grounded: every answer is a record's answer from `data/answers.json`, unchanged except cut to 500 characters.
   Never generate, paraphrase or combine answers. No match → the fixed `NO_MATCH_ANSWER`.
 - The spec (`docs/03-spec.md`) and decisions (`docs/04-decisions.md`) are agreed: follow them; ask before changing one.
+- Catalogue answers use only record fields, each cited `id · field · version`. Change `THRESHOLD` only with a new
+  `npm run sweep` and an updated `docs/threshold.md`. `docs/test-inputs.json` is protected.
 - Don't edit `tests/` or `data/` to make something pass. If a test looks wrong, stop and say why.
 - Plain Node 22 ES modules, no dependencies, no network calls, no LLM calls.
 - Keep each change to the files the task names. Plan first; run `npm test` after each step.

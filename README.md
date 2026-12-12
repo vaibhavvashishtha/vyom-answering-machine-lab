@@ -13,18 +13,20 @@ cli/ask.js  ──────────────────────�
                                                 └─► data/answers.json   (the golden source)
 ```
 
-Start with **[`EXERCISE.md`](EXERCISE.md)**.
+Start with **[`EXERCISE.md`](EXERCISE.md)**. You're on the **`final`** branch: read [`docs/06-final.md`](docs/06-final.md) for what it adds (Session 7's catalogue, vectors, citations, a measured threshold, task scope checks).
 
 ## Commands (Node 22+, nothing to install)
 
 | Command | Does |
 | --- | --- |
 | `npm run doctor` | Checks Node, the data and port 4500 |
-| `npm test` | 21 tests: data, utilityService, queryService, API |
+| `npm test` | 33 tests on `final` (21 on `main`) |
 | `npm run demo` | 14 sample questions and the record each should hit |
 | `npm start` | UI and API on http://localhost:4500 |
 | `npm run ask -- "How do I pay my bill?"` | The CLI (no argument: type questions, empty line quits) |
-| `npm run check` | doctor + tests + demo |
+| `npm run check` | doctor + tests + demo + validate |
+| `npm run validate` / `npm run sweep` | 45 questions scored; the threshold sweep (final) |
+| `npm run task -- T-801` / `npm run scope` | Set a task boundary; check changes stay inside it (final) |
 
 ## The documents, in the order you write them
 
