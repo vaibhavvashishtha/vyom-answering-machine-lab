@@ -30,7 +30,10 @@ For each, note one thing it adds that the problem statement didn't have. Which o
 
 ## 3 · Hand over to the agent (15 min)
 
+First set the task boundary, then start Claude Code:
+
 ```bash
+npm run task -- 05-task      # scope: the two service files, ≤ 120 changed lines
 claude
 ```
 
@@ -45,7 +48,7 @@ Check the plan against the task's acceptance criteria and scope **before** you a
 
 ```bash
 npm run check         # doctor + 21 tests + 14 demo questions → ✓ CHECK PASSED
-git diff --stat       # only the two service files changed?
+npm run scope         # ✓ SCOPE OK: only the two service files, under 120 lines
 npm start             # open http://localhost:4500
 ```
 

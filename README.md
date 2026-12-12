@@ -25,6 +25,7 @@ Start with **[`EXERCISE.md`](EXERCISE.md)**.
 | `npm start` | UI and API on http://localhost:4500 |
 | `npm run ask -- "How do I pay my bill?"` | The CLI (no argument: type questions, empty line quits) |
 | `npm run check` | doctor + tests + demo |
+| `npm run task -- 05-task` / `npm run scope` | Set the task boundary; check your changes stayed inside it |
 
 ## The documents, in the order you write them
 

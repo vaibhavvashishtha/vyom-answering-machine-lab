@@ -5,6 +5,8 @@
       "Bash(npm run doctor)",
       "Bash(npm run demo)",
       "Bash(npm run check)",
+      "Bash(npm run scope)",
+      "Bash(npm run task:*)",
       "Bash(npm run ask:*)",
       "Bash(git status)",
       "Bash(git diff:*)"
