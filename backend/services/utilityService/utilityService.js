@@ -1,5 +1,4 @@
 // utilityService: the only code that reads data/answers.json. See utilityService.md.
-// TODO (docs/05-task.md): implement normalise, tokens, score and backendConnectToJSON to the spec.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -14,7 +13,7 @@ export const STOP_WORDS = new Set([
 
 let cache = null;
 
-/** All records from data/answers.json, read once. (Given: you don't need to change this.) */
+/** All records from data/answers.json, read once. */
 export function loadRecords() {
   if (!cache) cache = JSON.parse(readFileSync(DATA_FILE, 'utf8'));
   return cache;
@@ -22,17 +21,29 @@ export function loadRecords() {
 
 /** Lowercase, punctuation to spaces, single spaces, trimmed. */
 export function normalise(text) {
-  throw new Error('TODO: normalise is not implemented yet (spec §3.1)');
+  return String(text).toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
 }
 
 /** Meaningful words: normalised, stop words dropped, a trailing "s" removed from words over 3 letters. */
 export function tokens(text) {
-  throw new Error('TODO: tokens is not implemented yet (spec §3.2)');
+  const n = normalise(text);
+  if (!n) return [];
+  return n
+    .split(' ')
+    .filter((w) => !STOP_WORDS.has(w))
+    .map((w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
 }
 
 /** Score of one record for a set of query words: 2 per keyword hit, 1 per question-word hit. */
 export function score(queryWords, record) {
-  throw new Error('TODO: score is not implemented yet (spec §3.3)');
+  const keywordWords = new Set(record.keywords.flatMap(tokens));
+  const questionWords = new Set(tokens(record.question));
+  let s = 0;
+  for (const w of queryWords) {
+    if (keywordWords.has(w)) s += 2;
+    if (questionWords.has(w)) s += 1;
+  }
+  return s;
 }
 
 /**
@@ -40,5 +51,16 @@ export function score(queryWords, record) {
  * Ties go to the lowest id. Never invents a record.
  */
 export function backendConnectToJSON(input, records = loadRecords()) {
-  throw new Error('TODO: backendConnectToJSON is not implemented yet (spec §3.4)');
+  const queryWords = new Set(tokens(input));
+  if (queryWords.size === 0) return null;
+  let best = null;
+  let bestScore = 0;
+  for (const record of records) {
+    const s = score(queryWords, record);
+    if (s > bestScore || (s === bestScore && s > 0 && record.id < best.id)) {
+      best = record;
+      bestScore = s;
+    }
+  }
+  return best;
 }
