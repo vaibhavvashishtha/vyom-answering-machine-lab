@@ -1,13 +1,18 @@
 // Shared by npm run task and npm run scope: find a task file and read its front matter.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { basename } from 'node:path';
 
 /** T-801, t-801, T-801.md, tasks/T-801.md, 05-task, docs/05-task.md → the file's path, or null. */
 export function findTask(arg) {
   const name = basename(String(arg ?? '')).replace(/\.md$/i, '');
   if (!name) return null;
-  const candidates = [`tasks/${name}.md`, `tasks/${name.toUpperCase()}.md`, `docs/${name}.md`, `docs/${name.toLowerCase()}.md`];
-  return candidates.find((p) => existsSync(p)) ?? null;
+  // Match the real file name in any case, so t-801 works on Linux too and shows as tasks/T-801.md.
+  for (const dir of ['tasks', 'docs']) {
+    if (!existsSync(dir)) continue;
+    const hit = readdirSync(dir).find((f) => f.toLowerCase() === `${name.toLowerCase()}.md`);
+    if (hit) return `${dir}/${hit}`;
+  }
+  return null;
 }
 
 /** The task's front matter, or null if the file has none. Handles Windows line endings and a BOM. */
