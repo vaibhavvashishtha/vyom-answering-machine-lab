@@ -20,7 +20,7 @@ test('Q2 no match returns the fixed no_match answer with null category and sourc
   assert.deepEqual(r.citations, []);
 });
 
-test('Q3 empty or blank questions are invalid', () => {
+test('Q3 empty, blank or non-string questions (undefined) are invalid, not a crash', () => {
   assert.equal(getAnswer('').status, 'invalid');
   assert.equal(getAnswer('   ').status, 'invalid');
   assert.equal(getAnswer(undefined).status, 'invalid');

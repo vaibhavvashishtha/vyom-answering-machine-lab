@@ -7,7 +7,7 @@ the API and CLI return. It never reads the JSON itself.
 
 | Input | Returns |
 | --- | --- |
-| not a string, or blank | `{ status: 'invalid', error }` |
+| not a string (`undefined`, `null`, a number), or blank | `{ status: 'invalid', error }`: check the type before `.trim()` |
 | over 100 characters after trimming | `{ status: 'invalid', error }` |
 | no record | `{ status: 'no_match', answer: NO_MATCH_ANSWER, category: null, sourceId: null }` |
 | record | `{ status: 'ok', answer, category, sourceId }` (answer cut to 500) |

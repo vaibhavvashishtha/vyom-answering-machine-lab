@@ -16,7 +16,8 @@ Make Vyom's Answering Machine answer from its data: implement `utilityService` a
 ## Steps
 1. Read the context files and the tests in `tests/`. Write a short plan: which functions, in what order.
 2. Implement `normalise`, `tokens`, `score`, `backendConnectToJSON` (spec §3). Run `npm test`: U1–U7 go green.
-3. Implement `getAnswer` (spec §4). Run `npm test`: Q1–Q5 and A1–A6 go green.
+3. Implement `getAnswer` (spec §4). Check `typeof userQuery === 'string'` before calling `.trim()`: Q3 calls
+   `getAnswer(undefined)` and expects `invalid`, not a crash. Run `npm test`: Q1–Q5 and A1–A6 go green.
 4. Run `npm run demo` and check every sample shows the expected record.
 5. Run `npm start`, open http://localhost:4500 and try a question, a no-match question and Cancel.
 
