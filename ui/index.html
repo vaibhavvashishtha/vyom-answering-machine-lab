@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vyom's Answering Machine</title>
+<style>
+  :root { --navy: #13203A; --paper: #F3F1EB; --amber: #B8741A; --green: #1D6B45; --red: #A4262C; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--paper); color: var(--navy); }
+  main { max-width: 640px; margin: 48px auto; padding: 0 20px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 28px; color: #4a5568; }
+  label { display: block; font-weight: 600; margin: 18px 0 6px; }
+  textarea { width: 100%; padding: 10px 12px; border: 1px solid #c9c4b8; border-radius: 8px; font: inherit; background: #fff; color: inherit; resize: vertical; }
+  textarea[readonly] { background: #fbfaf7; }
+  .count { font-size: 13px; color: #4a5568; text-align: right; margin-top: 2px; }
+  .row { display: flex; gap: 10px; margin-top: 14px; }
+  button { padding: 10px 20px; border-radius: 8px; border: 1px solid var(--navy); font: inherit; font-weight: 600; cursor: pointer; }
+  #submit { background: var(--navy); color: #fff; }
+  #cancel { background: transparent; color: var(--navy); }
+  button:disabled { opacity: .5; cursor: default; }
+  #meta { margin-top: 8px; font-size: 14px; min-height: 21px; }
+  .ok { color: var(--green); } .warn { color: var(--amber); } .err { color: var(--red); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Vyom's Answering Machine</h1>
+  <p class="sub">Ask about plans, bills, roaming, network or your account. Every answer comes from Vyom's own records.</p>
+
+  <form id="form">
+    <label for="query">Your question</label>
+    <textarea id="query" name="q" rows="2" maxlength="100" placeholder="e.g. How do I pay my bill?"></textarea>
+    <div class="count"><span id="qcount">0</span> / 100</div>
+
+    <div class="row">
+      <button id="submit" type="submit">Submit</button>
+      <button id="cancel" type="button">Cancel</button>
+    </div>
+  </form>
+
+  <label for="answer">Answer</label>
+  <textarea id="answer" rows="6" maxlength="500" readonly></textarea>
+  <div id="meta" role="status" aria-live="polite"></div>
+</main>
+<script>
+  const form = document.getElementById('form');
+  const query = document.getElementById('query');
+  const answer = document.getElementById('answer');
+  const meta = document.getElementById('meta');
+  const qcount = document.getElementById('qcount');
+  const submit = document.getElementById('submit');
+  let inFlight = null;
+
+  function setMeta(text, cls) { meta.textContent = text; meta.className = cls || ''; }
+  query.addEventListener('input', () => { qcount.textContent = String(query.value.length); });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (inFlight) inFlight.abort();
+    inFlight = new AbortController();
+    submit.disabled = true;
+    setMeta('Looking it up…');
+    try {
+      const res = await fetch('/api/answer?q=' + encodeURIComponent(query.value), { signal: inFlight.signal });
+      const body = await res.json();
+      if (body.status === 'ok') {
+        answer.value = body.answer;
+        setMeta('Category: ' + body.category + ' · Source: ' + body.sourceId, 'ok');
+      } else if (body.status === 'no_match') {
+        answer.value = body.answer;
+        setMeta('No matching record.', 'warn');
+      } else {
+        answer.value = '';
+        setMeta(body.error || 'Something went wrong.', 'err');
+      }
+    } catch (err) {
+      if (err.name !== 'AbortError') setMeta('Could not reach the server.', 'err');
+    } finally {
+      submit.disabled = false;
+      inFlight = null;
+    }
+  });
+
+  document.getElementById('cancel').addEventListener('click', () => {
+    if (inFlight) inFlight.abort();
+    query.value = ''; answer.value = ''; qcount.textContent = '0';
+    setMeta('');
+    query.focus();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+[
+  {
+    "id": "ANS-001",
+    "category": "plans",
+    "question": "What prepaid plans do you have?",
+    "keywords": [
+      "prepaid",
+      "plan",
+      "recharge",
+      "pack"
+    ],
+    "answer": "Popular Vyom prepaid plans: ₹199 (1 GB/day, 28 days), ₹299 (1.5 GB/day, 28 days), ₹399 (2.5 GB/day, 28 days, 5G) and ₹999 (2.5 GB/day, 84 days, 5G). All include unlimited calls and 100 SMS a day."
+  },
+  {
+    "id": "ANS-002",
+    "category": "plans",
+    "question": "What postpaid plans do you have?",
+    "keywords": [
+      "postpaid",
+      "monthly",
+      "family"
+    ],
+    "answer": "Vyom postpaid starts at ₹399 a month (40 GB, rollover up to 100 GB). ₹499 gives 75 GB with rollover up to 200 GB, and the ₹999 family plan gives 150 GB with up to 3 family add-ons. Every postpaid plan includes 5G."
+  },
+  {
+    "id": "ANS-003",
+    "category": "plans",
+    "question": "How do I upgrade my plan?",
+    "keywords": [
+      "upgrade",
+      "change",
+      "switch",
+      "downgrade"
+    ],
+    "answer": "Open the Vyom app, go to My Plan and tap Change plan. An upgrade starts at once and you pay the difference pro rata. A downgrade starts from your next bill cycle."
+  },
+  {
+    "id": "ANS-004",
+    "category": "billing",
+    "question": "Why is my bill higher than usual?",
+    "keywords": [
+      "bill",
+      "higher",
+      "extra",
+      "charge",
+      "overcharged"
+    ],
+    "answer": "A higher bill usually comes from data used beyond your plan, international roaming, premium SMS or a plan change mid-cycle. The itemised bill in the Vyom app under Bills shows each charge."
+  },
+  {
+    "id": "ANS-005",
+    "category": "billing",
+    "question": "How do I pay my bill?",
+    "keywords": [
+      "pay",
+      "payment",
+      "upi",
+      "autopay",
+      "due"
+    ],
+    "answer": "Pay in the Vyom app with UPI, card or net banking, or set up Autopay under Bills. Bills are due 15 days after the bill date; paying late adds a ₹100 fee."
+  },
+  {
+    "id": "ANS-006",
+    "category": "roaming",
+    "question": "How does international roaming work?",
+    "keywords": [
+      "roaming",
+      "international",
+      "abroad",
+      "travel",
+      "overseas"
+    ],
+    "answer": "Buy a Vyom roaming pack in the app before you travel. Packs cover the UAE, Asia, Europe, the USA, the UK and Saudi Arabia, or 22 countries with World 30 days (₹3,999). For example, Asia 10 days is ₹1,099 with 3 GB. Without a pack, standard roaming rates apply."
+  },
+  {
+    "id": "ANS-007",
+    "category": "network",
+    "question": "My internet is slow, what can I do?",
+    "keywords": [
+      "slow",
+      "internet",
+      "speed",
+      "data",
+      "signal"
+    ],
+    "answer": "Restart your phone, check that mobile data and 5G/4G are on, and make sure you haven't used up your daily data. If it is still slow, report it in the Vyom app under Help > Network so we can check your area."
+  },
+  {
+    "id": "ANS-008",
+    "category": "network",
+    "question": "Is 5G available in my area?",
+    "keywords": [
+      "5g",
+      "coverage",
+      "area",
+      "city",
+      "available"
+    ],
+    "answer": "Vyom 5G is live in Mumbai, Delhi, Bengaluru and Pune. Check your exact address in the Vyom app under Network > Coverage. You need a 5G phone and a 5G plan, such as prepaid ₹349 or ₹399, or any postpaid plan."
+  },
+  {
+    "id": "ANS-009",
+    "category": "account",
+    "question": "How do I port my number to Vyom?",
+    "keywords": [
+      "port",
+      "mnp",
+      "number",
+      "transfer"
+    ],
+    "answer": "SMS PORT followed by your number to 1900 to get a porting code, then visit a Vyom store or order a SIM online with that code and your ID. Porting completes in about 3 working days."
+  },
+  {
+    "id": "ANS-010",
+    "category": "account",
+    "question": "How do I get a replacement SIM?",
+    "keywords": [
+      "sim",
+      "replacement",
+      "lost",
+      "esim",
+      "stolen"
+    ],
+    "answer": "Block your lost SIM in the Vyom app or by calling 198. Then get a replacement at any Vyom store with your ID, or switch to eSIM in the app. A replacement SIM costs ₹50."
+  },
+  {
+    "id": "ANS-011",
+    "category": "support",
+    "question": "How do I contact customer care?",
+    "keywords": [
+      "contact",
+      "care",
+      "complaint",
+      "helpline",
+      "support"
+    ],
+    "answer": "Call 198 from your Vyom number (free) or 1800-123-4567 from any phone, 24x7. You can also chat with care in the Vyom app under Help."
+  },
+  {
+    "id": "ANS-012",
+    "category": "support",
+    "question": "How do I check my data balance?",
+    "keywords": [
+      "balance",
+      "usage",
+      "remaining",
+      "left",
+      "check"
+    ],
+    "answer": "Your data balance is on the home screen of the Vyom app. You can also dial *121# or SMS BAL to 199."
+  }
+]

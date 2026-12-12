@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test)",
+      "Bash(npm run doctor)",
+      "Bash(npm run demo)",
+      "Bash(npm run check)",
+      "Bash(npm run ask:*)",
+      "Bash(git status)",
+      "Bash(git diff:*)"
+    ],
+    "deny": [
+      "Edit(tests/**)",
+      "Write(tests/**)",
+      "Edit(data/**)",
+      "Write(data/**)",
+      "Edit(.claude/**)",
+      "Write(.claude/**)",
+      "Read(.env)",
+      "Read(.env.*)",
+      "Bash(git push:*)",
+      "Bash(npm install:*)",
+      "Bash(curl:*)"
+    ]
+  }
+}
