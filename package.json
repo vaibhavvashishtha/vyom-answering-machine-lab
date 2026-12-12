@@ -11,6 +11,8 @@
     "ask": "node cli/ask.js",
     "demo": "node scripts/demo.js",
     "test": "node --test \"tests/*.test.js\"",
-    "check": "node scripts/check.js"
+    "check": "node scripts/check.js",
+    "task": "node scripts/task.js",
+    "scope": "node scripts/scope-check.js"
   }
 }

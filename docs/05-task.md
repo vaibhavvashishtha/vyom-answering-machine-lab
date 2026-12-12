@@ -1,6 +1,15 @@
+---
+id: 05-task
+title: Implement the two services
+scope: [backend/services/utilityService/utilityService.js, backend/services/queryService/queryService.js]
+max_prod_files: 2
+max_changed_lines: 120
+---
+
 # 5 · Task: implement the two services
 
-Hand this file to Claude Code: `Read docs/05-task.md and do the task. Plan first.`
+Set the boundary first: `npm run task -- 05-task`. Then hand this file to Claude Code:
+`Read docs/05-task.md and do the task. Plan first.` When it's done, `npm run scope` checks the change stayed inside it.
 
 ## Goal
 Make Vyom's Answering Machine answer from its data: implement `utilityService` and `queryService` so every test passes.
@@ -26,7 +35,8 @@ Make Vyom's Answering Machine answer from its data: implement `utilityService` a
 
 ## Acceptance criteria
 1. Every test in `tests/` passes, unchanged.
-2. Only these two files change: `utilityService.js` and `queryService.js`. Under 120 changed lines in all.
+2. Only these two files change: `utilityService.js` and `queryService.js`. Under 120 changed lines in all
+   (`npm run scope` → ✓ SCOPE OK).
 3. No new dependencies. No network calls. No LLM call.
 4. No answer text is ever built or edited in code: answers come from the record, cut to 500 characters at most.
 
