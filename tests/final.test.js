@@ -57,6 +57,7 @@ test('F1 a plan question gets the plan, with citations', () => {
 
 test('F2 a place maps to the right roaming pack and length of stay', () => {
   assert.equal(ask('Which roaming pack covers Dubai for a week?').sourceId, 'ROAM-UAE-7');
+  assert.equal(ask('Dubai for a week').sourceId, 'ROAM-UAE-7'); // exact match outside the vector top 8
 });
 
 test('F3 a promotion outside its dates is not answered', () => {

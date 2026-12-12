@@ -76,7 +76,8 @@ export function retrieve(query, k = 3, date = today()) {
   // Exact catalogue matches the vector search ranked low still count.
   for (const plan of loadCatalogue()) {
     if (!hits.some((h) => h.id === plan.id) && structuredMatch(facts, plan)) {
-      hits.push({ id: plan.id, record: plan, kind: 'catalogue', cosine: 0, exact: true, keywordScore: 0, score: 0.4 });
+      const bonus = (plan.category === 'promotion' ? 0.1 : 0) + (plan.validityDays && facts.days.has(plan.validityDays) ? 0.15 : 0);
+      hits.push({ id: plan.id, record: plan, kind: 'catalogue', cosine: 0, exact: true, keywordScore: 0, score: 0.4 + bonus });
     }
   }
   // Session 7 rule 2: a promotion outside its window is not a fact on this date, so it can't be the answer.
