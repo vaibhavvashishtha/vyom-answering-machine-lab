@@ -47,7 +47,7 @@ If the best score is 0, or the input has no tokens, return `null`. Never build o
 
 | Input | Returns |
 | --- | --- |
-| Not a string, or blank after trimming | `{ status: 'invalid', error }` |
+| Not a string (`undefined`, `null`, a number), or blank after trimming | `{ status: 'invalid', error }`: check the type **before** calling `.trim()` |
 | Longer than `MAX_QUERY` (100) after trimming | `{ status: 'invalid', error }` |
 | No record found | `{ status: 'no_match', answer: NO_MATCH_ANSWER, category: null, sourceId: null }` |
 | Record found | `{ status: 'ok', answer, category, sourceId }`, answer cut to `MAX_ANSWER` (500) |
