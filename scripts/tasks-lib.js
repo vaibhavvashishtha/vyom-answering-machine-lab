@@ -28,6 +28,7 @@ export function readTask(path) {
     title: field('title') ?? '',
     head: m[1],
     scope: list(field('scope')),
+    reads: list(field('reads')),
     maxFiles: Number(field('max_prod_files') ?? Infinity),
     maxLines: Number(field('max_changed_lines') ?? Infinity),
   };

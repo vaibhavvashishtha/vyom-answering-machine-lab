@@ -6,7 +6,7 @@ import { getAnswer, THRESHOLD } from '../backend/services/queryService/queryServ
 export function validate({ threshold = THRESHOLD, family = null } = {}) {
   const { inputs } = JSON.parse(readFileSync(new URL('../docs/test-inputs.json', import.meta.url), 'utf8'));
   const rows = inputs.filter((i) => !family || i.family === family).map((i) => {
-    const r = getAnswer(i.question, { date: i.date, threshold });
+    const r = getAnswer(i.question, { date: i.date, threshold, enqueue: false });
     const shown = r.status === 'ok';
     let verdict;
     if (i.expect === 'ok') verdict = !shown ? 'missed' : r.sourceId === i.record ? 'right' : 'WRONG';

@@ -22,6 +22,24 @@
   button:disabled { opacity: .5; cursor: default; }
   #meta { margin-top: 8px; font-size: 14px; min-height: 21px; white-space: pre-line; }
   .ok { color: var(--green); } .warn { color: var(--amber); } .err { color: var(--red); }
+  /* Citation chip (Session 7 spec): record id · field · version, the plan name on hover. Readable in three seconds. */
+  #chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font: 13px/1.6 ui-monospace, Menlo, monospace;
+    background: #e6efe9; color: var(--green); border: 1px solid #b9d3c3; cursor: help; }
+  .chip.unverified { background: #f8e9e9; color: var(--red); border-color: #e3bcbc; }
+  /* Supervisor queue */
+  section.queue { margin-top: 40px; border-top: 1px solid #c9c4b8; padding-top: 18px; }
+  section.queue h2 { font-size: 20px; margin: 0; display: flex; justify-content: space-between; align-items: center; }
+  section.queue h2 button { font-size: 14px; padding: 6px 12px; background: transparent; }
+  .item { background: #fff; border: 1px solid #e2ddd1; border-radius: 8px; padding: 12px 14px; margin-top: 12px; }
+  .item .q { font-weight: 600; }
+  .item .why { color: var(--amber); font-size: 14px; margin: 4px 0; }
+  .item .draft { font-size: 14px; color: #4a5568; margin: 6px 0; }
+  .item form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .item input { padding: 6px 10px; border: 1px solid #c9c4b8; border-radius: 6px; font: inherit; font-size: 14px; }
+  .item button { padding: 6px 14px; font-size: 14px; background: var(--green); color: #fff; border-color: var(--green); }
+  .item.approved { border-color: #b9d3c3; } .item .done { color: var(--green); font-size: 14px; }
+  .empty { color: #4a5568; font-size: 14px; margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -42,7 +60,14 @@
 
   <label for="answer">Answer</label>
   <textarea id="answer" rows="6" maxlength="500" readonly></textarea>
+  <div id="chips"></div>
   <div id="meta" role="status" aria-live="polite"></div>
+
+  <section class="queue" aria-labelledby="queue-title">
+    <h2 id="queue-title">Supervisor queue <button id="refresh" type="button">Refresh</button></h2>
+    <p class="sub" style="margin:4px 0 0">Answers the machine couldn't give safely. The customer sees "Checking with a supervisor" until you approve against a real record.</p>
+    <div id="queue"></div>
+  </section>
 </main>
 <script>
   const form = document.getElementById('form');
@@ -53,7 +78,64 @@
   const submit = document.getElementById('submit');
   let inFlight = null;
 
+  const chips = document.getElementById('chips');
+  const queueEl = document.getElementById('queue');
+
   function setMeta(text, cls) { meta.textContent = text; meta.className = cls || ''; }
+  function el(tag, props, children) {
+    const n = Object.assign(document.createElement(tag), props || {});
+    for (const c of children || []) n.append(c);
+    return n;
+  }
+
+  // The citation chip: what an agent reads to trust (or doubt) an answer.
+  function chip(c) {
+    if (!c.version) {
+      return el('span', { className: 'chip unverified', role: 'note', textContent: '⚠ ' + c.recordId + ' not in the data',
+        ariaLabel: 'Unverified source ' + c.recordId });
+    }
+    return el('span', { className: 'chip', role: 'note', title: c.name || c.recordId,
+      textContent: c.recordId + ' · ' + c.field + ' · v' + c.version,
+      ariaLabel: 'Source ' + c.recordId + ', ' + c.field + ', version ' + c.version });
+  }
+  function showChips(list) { chips.replaceChildren(...(list || []).map(chip)); }
+
+  async function loadQueue() {
+    try {
+      const { items } = await (await fetch('/api/queue')).json();
+      if (!items.length) return queueEl.replaceChildren(el('p', { className: 'empty', textContent: 'Nothing waiting.' }));
+      queueEl.replaceChildren(...items.slice().reverse().map(queueItem));
+    } catch { queueEl.replaceChildren(el('p', { className: 'empty err', textContent: 'Could not load the queue.' })); }
+  }
+
+  function queueItem(i) {
+    const box = el('div', { className: 'item' + (i.status === 'approved' ? ' approved' : '') }, [
+      el('div', { className: 'q', textContent: i.id + ' · "' + i.question + '"' }),
+      el('div', { className: 'why', textContent: 'Why: ' + i.reasons.join('; ') }),
+    ]);
+    if (i.draft) box.append(el('div', { className: 'draft', textContent: 'Draft from ' + i.draft.sourceId + ' (not shown to the customer): ' + i.draft.answer }));
+    if (i.status === 'approved') {
+      box.append(el('div', { className: 'done', textContent: '✓ Approved by ' + i.reviewer + ' against ' + i.checkedRecordId + ': ' + i.approved.answer }),
+        el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' }, i.approved.citations.map(chip)));
+      return box;
+    }
+    const reviewer = el('input', { placeholder: 'Your name', required: true, ariaLabel: 'Reviewer name' });
+    const record = el('input', { placeholder: 'Record id you checked', required: true, value: i.draft ? i.draft.sourceId : '',
+      ariaLabel: 'Record id you checked' });
+    const status = el('span', { className: 'err' });
+    const f = el('form', {}, [reviewer, record, el('button', { type: 'submit', textContent: 'Approve' }), status]);
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/queue/' + encodeURIComponent(i.id) + '/approve', { method: 'POST',
+        headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reviewer: reviewer.value, checkedRecordId: record.value }) });
+      if (!res.ok) { status.textContent = (await res.json()).error; return; }
+      loadQueue();
+    });
+    box.append(f);
+    return box;
+  }
+  document.getElementById('refresh').addEventListener('click', loadQueue);
+  loadQueue();
   query.addEventListener('input', () => { qcount.textContent = String(query.value.length); });
 
   form.addEventListener('submit', async (e) => {
@@ -65,11 +147,16 @@
     try {
       const res = await fetch('/api/answer?q=' + encodeURIComponent(query.value), { signal: inFlight.signal });
       const body = await res.json();
+      showChips([]);
       if (body.status === 'ok') {
         answer.value = body.answer;
-        const cites = (body.citations || []).map((c) => c.recordId + ' · ' + c.field + ' · v' + c.version).join('  |  ');
-        setMeta('Category: ' + body.category + ' · Source: ' + body.sourceId + ' · Confidence: ' + body.confidence
-          + (cites ? '\nCites: ' + cites : ''), 'ok');
+        showChips(body.citations);
+        setMeta('Category: ' + body.category + ' · Source: ' + body.sourceId + (body.chunkId ? ' (matched ' + body.chunkId + ')' : '')
+          + ' · Confidence: ' + body.confidence, 'ok');
+      } else if (body.status === 'queued') {
+        answer.value = body.answer;
+        setMeta('Sent to a supervisor (' + body.queueId + '): ' + body.reasons.join('; '), 'warn');
+        loadQueue();
       } else if (body.status === 'no_match') {
         answer.value = body.answer;
         setMeta('No matching record' + (body.reasons && body.reasons.length ? ': ' + body.reasons.join('; ') : '.'), 'warn');
@@ -88,6 +175,7 @@
   document.getElementById('cancel').addEventListener('click', () => {
     if (inFlight) inFlight.abort();
     query.value = ''; answer.value = ''; qcount.textContent = '0';
+    showChips([]);
     setMeta('');
     query.focus();
   });

@@ -11,7 +11,9 @@
       "Bash(npm run task:*)",
       "Bash(npm run ask:*)",
       "Bash(git status)",
-      "Bash(git diff:*)"
+      "Bash(git diff:*)",
+      "Bash(npm run chunks:*)",
+      "Bash(npm run context:*)"
     ],
     "deny": [
       "Edit(tests/**)",
@@ -27,6 +29,19 @@
       "Bash(git push:*)",
       "Bash(npm install:*)",
       "Bash(curl:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/task-scope.mjs\""
+          }
+        ]
+      }
     ]
   }
 }

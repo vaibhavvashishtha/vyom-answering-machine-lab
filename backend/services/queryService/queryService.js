@@ -1,12 +1,17 @@
-// queryService (final): validate → scope guard → hybrid retrieve (keywords + vectors + exact catalogue signals)
-// → check the record against the question and date → decide by a measured threshold → grounded answer with citations.
+// queryService (final): validate → scope guard → hybrid retrieve over chunks (vectors + exact catalogue signals +
+// keywords) → decide by a measured threshold → check against question and date → render → verify → show, or queue
+// for a supervisor (fail closed). Grounded answers carry citations.
 import { backendConnectToJSON, loadRecords, tokens, score } from '../utilityService/utilityService.js';
 import { buildIndex } from '../vectorService/vectorService.js';
-import { loadCatalogue, readQuestion, structuredMatch, describe, render, check, PLACES } from '../catalogueService/catalogueService.js';
+import { loadCatalogue, readQuestion, structuredMatch, asksForOffer, render, check, PLACES } from '../catalogueService/catalogueService.js';
+import { allChunks, toRecords } from '../chunkService/chunkService.js';
+import { verify } from '../verifyService/verifyService.js';
+import { ApprovalQueue } from '../queueService/queueService.js';
 
 export const MAX_QUERY = 100;
 export const MAX_ANSWER = 500;
 export const NO_MATCH_ANSWER = "Sorry, I don't have an answer for that yet. Please contact Vyom care on 198.";
+export const QUEUED_ANSWER = 'Checking with a supervisor. You will get an answer that cites a Vyom record.';
 // Chosen with `npm run sweep` on docs/test-inputs.json; the evidence is in docs/threshold.md. Never picked by feel.
 export const THRESHOLD = 0.3;
 
@@ -43,41 +48,79 @@ function unknownNames(query) {
   return unknown;
 }
 
+// One vector per chunk (chunkService), not per record: a hit on any chunk leads back to its whole record.
 let index = null;
 function getIndex() {
-  if (!index) {
-    const faq = loadRecords().map((r) => ({ id: r.id, text: `${r.question} ${r.keywords.join(' ')} ${r.category}` }));
-    const plans = loadCatalogue().map((r) => ({ id: r.id, text: describe(r) }));
-    index = buildIndex([...faq, ...plans]);
-  }
+  if (!index) index = buildIndex(allChunks().map((c) => ({ id: c.chunkId, text: c.text })));
   return index;
 }
+
+const recordById = () => new Map([...loadRecords(), ...loadCatalogue()].map((r) => [r.id, r]));
+const isFaqId = (id) => id.startsWith('ANS-');
+
+/** The grounded answer for one record: FAQ text as written, or a catalogue record rendered from its fields. */
+export function answerFor(id) {
+  const r = recordById().get(id);
+  if (!r) return null;
+  if (isFaqId(id)) {
+    return { answer: r.answer.slice(0, MAX_ANSWER), category: r.category,
+      citations: [{ recordId: r.id, field: 'answer', version: r.version, name: r.question }] };
+  }
+  const out = render(r);
+  return { ...out, answer: out.answer.slice(0, MAX_ANSWER) };
+}
+
+export const queue = new ApprovalQueue((id) => recordById().has(id), answerFor);
 
 const today = () => process.env.TODAY ?? new Date().toISOString().slice(0, 10);
 const noMatch = (confidence, reasons) =>
   ({ status: 'no_match', answer: NO_MATCH_ANSWER, category: null, sourceId: null, confidence, citations: [], reasons });
+// The customer sees only QUEUED_ANSWER; the draft (if any) goes to the supervisor with every reason.
+function queued(question, { confidence = 0, reasons, draft = null, enqueue }) {
+  const item = enqueue ? queue.add({ question, draft, confidence, reasons }) : null;
+  return { status: 'queued', answer: QUEUED_ANSWER, category: null, sourceId: null, confidence, citations: [], reasons,
+    queueId: item?.id ?? null };
+}
 
-/** Hybrid ranking: cosine similarity, plus a boost for exact catalogue signals and for FAQ keyword hits. */
+// Hybrid ranking weights. Changing chunking, the embedder or these means re-running `npm run sweep`.
+export const WEIGHTS = { strong: 0.4, keyword: 0.25, offer: 0.2, days: 0.15, faqKeyword: 0.05, faqKeywordCap: 6 };
+
+/** Bonus for exact catalogue signals: strong > keyword; offers and matching days only on top of an exact match. */
+function catalogueBonus(plan, facts) {
+  const m = structuredMatch(facts, plan);
+  if (!m) return { exact: false, bonus: 0 };
+  // A promotion is only what the question is about when it asks about an offer ("upgrade my plan" is not).
+  if (plan.category === 'promotion' && !asksForOffer(facts.q)) return { exact: false, bonus: 0 };
+  let bonus = WEIGHTS[m];
+  if (plan.category === 'promotion' && asksForOffer(facts.q)) bonus += WEIGHTS.offer;
+  if (plan.validityDays && facts.days.has(plan.validityDays)) bonus += WEIGHTS.days;
+  return { exact: m, bonus };
+}
+
+/** Hybrid ranking: cosine similarity of the best chunk, plus exact catalogue signals, plus FAQ keyword hits. */
 export function retrieve(query, k = 3, date = today()) {
   const faqById = new Map(loadRecords().map((r) => [r.id, r]));
   const planById = new Map(loadCatalogue().map((r) => [r.id, r]));
   const facts = readQuestion(query);
   const words = new Set(tokens(query));
-  const hits = getIndex().search(query, 8).map(({ id, score: cos }) => {
+  // A question that names a specific plan, pack or country is about that record, not the general FAQ.
+  const specific = loadCatalogue().some((p) => structuredMatch(facts, p) === 'strong');
+  // 140 chunks: score them all, so every record (exact matches included) gets its real best-chunk similarity.
+  const chunkHits = getIndex().search(query, getIndex().size);
+  const hits = toRecords(chunkHits).map(({ id, score: cos, chunkId }) => {
     const faq = faqById.get(id);
     const plan = planById.get(id);
-    const exact = plan ? structuredMatch(facts, plan) : false;
+    const { exact, bonus } = plan ? catalogueBonus(plan, facts) : { exact: false, bonus: 0 };
     const kw = faq ? score(words, faq) : 0;
-    const promoFirst = exact && plan?.category === 'promotion' ? 0.1 : 0; // the question is about the offer
-    const sameDays = plan?.validityDays && facts.days.has(plan.validityDays) ? 0.15 : 0;
-    const total = cos + (exact ? 0.4 : 0) + promoFirst + sameDays + Math.min(kw, 6) * 0.05;
-    return { id, record: faq ?? plan, kind: faq ? 'faq' : 'catalogue', cosine: cos, exact, keywordScore: kw, score: Math.min(1, total) };
+    const faqBonus = specific ? 0 : Math.min(kw, WEIGHTS.faqKeywordCap) * WEIGHTS.faqKeyword;
+    const total = cos + bonus + faqBonus;
+    return { id, record: faq ?? plan, kind: faq ? 'faq' : 'catalogue', chunkId, cosine: cos, exact, keywordScore: kw, score: Math.min(1, total) };
   });
   // Exact catalogue matches the vector search ranked low still count.
   for (const plan of loadCatalogue()) {
-    if (!hits.some((h) => h.id === plan.id) && structuredMatch(facts, plan)) {
-      const bonus = (plan.category === 'promotion' ? 0.1 : 0) + (plan.validityDays && facts.days.has(plan.validityDays) ? 0.15 : 0);
-      hits.push({ id: plan.id, record: plan, kind: 'catalogue', cosine: 0, exact: true, keywordScore: 0, score: 0.4 + bonus });
+    const { exact, bonus } = catalogueBonus(plan, facts);
+    if (!hits.some((h) => h.id === plan.id) && exact) {
+      hits.push({ id: plan.id, record: plan, kind: 'catalogue', chunkId: null, cosine: 0, exact, keywordScore: 0, score: Math.min(1, bonus) });
     }
   }
   // Session 7 rule 2: a promotion outside its window is not a fact on this date, so it can't be the answer.
@@ -87,33 +130,43 @@ export function retrieve(query, k = 3, date = today()) {
 }
 
 /**
- * getAnswer(userQuery, { date }) → { status, answer, category, sourceId, confidence, citations, reasons }
- * status: 'ok' | 'no_match' | 'invalid' (invalid → { status, error }).
+ * getAnswer(userQuery, { date, threshold, enqueue }) →
+ *   ok        { status, answer, category, sourceId, confidence, citations, reasons: [], chunkId }
+ *   queued    { status, answer: QUEUED_ANSWER, confidence, citations: [], reasons, queueId }   a supervisor decides
+ *   no_match  { status, answer: NO_MATCH_ANSWER, ... }   nothing in Vyom's domain matched (off-topic)
+ *   invalid   { status, error }
  */
-export function getAnswer(userQuery, { date = today(), threshold = THRESHOLD } = {}) {
+export function getAnswer(userQuery, { date = today(), threshold = THRESHOLD, enqueue = true } = {}) {
   if (typeof userQuery !== 'string' || userQuery.trim() === '') return { status: 'invalid', error: 'Type a question first.' };
   const query = userQuery.trim();
   if (query.length > MAX_QUERY) return { status: 'invalid', error: `Keep your question to ${MAX_QUERY} characters.` };
 
-  for (const [pattern, why] of SCOPE_RULES) if (pattern.test(query)) return noMatch(0, [`out of scope: ${why}`]);
-
+  for (const [pattern, why] of SCOPE_RULES) {
+    if (pattern.test(query)) return queued(query, { reasons: [`out of scope: ${why}`], enqueue });
+  }
   const unknown = unknownNames(query);
-  if (unknown.length) return noMatch(0, [`names something not in Vyom's data: ${unknown.join(', ')}`]);
+  if (unknown.length) return queued(query, { reasons: [`names something not in Vyom's data: ${unknown.join(', ')}`], enqueue });
 
   const { facts, hits } = retrieve(query, 3, date);
   const best = hits[0];
   if (!best) return noMatch(0, ['nothing retrieved']);
   const confidence = Number(best.score.toFixed(3));
-  if (best.score < threshold) return noMatch(confidence, [`confidence ${confidence} below threshold ${threshold}`]);
-
-  if (best.kind === 'faq') {
-    return { status: 'ok', answer: best.record.answer.slice(0, MAX_ANSWER), category: best.record.category,
-      sourceId: best.id, confidence, citations: [{ recordId: best.id, field: 'answer', version: 1 }], reasons: [] };
+  if (best.score < threshold) {
+    // Nothing exact and no FAQ keyword: off-topic, say so. Otherwise it's Vyom's domain: a person decides.
+    if (!best.exact && best.keywordScore === 0) return noMatch(confidence, [`confidence ${confidence} below threshold ${threshold}`]);
+    return queued(query, { confidence, reasons: [`confidence ${confidence} below threshold ${threshold}`], enqueue,
+      draft: { sourceId: best.id, ...answerFor(best.id) } });
   }
-  const problems = check(best.record, facts, date);
-  if (problems.length) return noMatch(confidence, problems);
-  const { answer, category, citations } = render(best.record);
-  return { status: 'ok', answer: answer.slice(0, MAX_ANSWER), category, sourceId: best.id, confidence, citations, reasons: [] };
+
+  const problems = best.kind === 'faq' ? [] : check(best.record, facts, date);
+  const draft = { sourceId: best.id, ...answerFor(best.id) };
+  if (problems.length) return queued(query, { confidence, reasons: problems, draft, enqueue });
+
+  const rejected = verify(draft, best.record, { isFaq: best.kind === 'faq' });
+  if (rejected.length) return queued(query, { confidence, reasons: rejected.map((r) => `verifier: ${r}`), draft, enqueue });
+
+  return { status: 'ok', answer: draft.answer, category: draft.category, sourceId: best.id, confidence,
+    citations: draft.citations, reasons: [], chunkId: best.chunkId };
 }
 
 // The keyword-only lookup from the main exercise stays available for comparison.

@@ -1,6 +1,7 @@
 [
   {
     "id": "ANS-001",
+    "version": 1,
     "category": "plans",
     "question": "What prepaid plans do you have?",
     "keywords": [
@@ -13,6 +14,7 @@
   },
   {
     "id": "ANS-002",
+    "version": 1,
     "category": "plans",
     "question": "What postpaid plans do you have?",
     "keywords": [
@@ -24,6 +26,7 @@
   },
   {
     "id": "ANS-003",
+    "version": 1,
     "category": "plans",
     "question": "How do I upgrade my plan?",
     "keywords": [
@@ -36,6 +39,7 @@
   },
   {
     "id": "ANS-004",
+    "version": 1,
     "category": "billing",
     "question": "Why is my bill higher than usual?",
     "keywords": [
@@ -49,6 +53,7 @@
   },
   {
     "id": "ANS-005",
+    "version": 1,
     "category": "billing",
     "question": "How do I pay my bill?",
     "keywords": [
@@ -62,6 +67,7 @@
   },
   {
     "id": "ANS-006",
+    "version": 1,
     "category": "roaming",
     "question": "How does international roaming work?",
     "keywords": [
@@ -75,6 +81,7 @@
   },
   {
     "id": "ANS-007",
+    "version": 1,
     "category": "network",
     "question": "My internet is slow, what can I do?",
     "keywords": [
@@ -88,6 +95,7 @@
   },
   {
     "id": "ANS-008",
+    "version": 1,
     "category": "network",
     "question": "Is 5G available in my area?",
     "keywords": [
@@ -101,6 +109,7 @@
   },
   {
     "id": "ANS-009",
+    "version": 1,
     "category": "account",
     "question": "How do I port my number to Vyom?",
     "keywords": [
@@ -113,6 +122,7 @@
   },
   {
     "id": "ANS-010",
+    "version": 1,
     "category": "account",
     "question": "How do I get a replacement SIM?",
     "keywords": [
@@ -126,6 +136,7 @@
   },
   {
     "id": "ANS-011",
+    "version": 1,
     "category": "support",
     "question": "How do I contact customer care?",
     "keywords": [
@@ -139,6 +150,7 @@
   },
   {
     "id": "ANS-012",
+    "version": 1,
     "category": "support",
     "question": "How do I check my data balance?",
     "keywords": [

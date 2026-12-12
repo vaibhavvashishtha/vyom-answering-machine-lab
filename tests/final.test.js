@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LocalEmbedder, cosine, buildIndex } from '../backend/services/vectorService/vectorService.js';
 import { loadCatalogue, render } from '../backend/services/catalogueService/catalogueService.js';
-import { getAnswer, THRESHOLD } from '../backend/services/queryService/queryService.js';
+import { getAnswer, THRESHOLD, QUEUED_ANSWER } from '../backend/services/queryService/queryService.js';
 import { validate } from '../scripts/validate.js';
 
 const DATE = '2026-12-07';
-const ask = (q) => getAnswer(q, { date: DATE });
+const ask = (q) => getAnswer(q, { date: DATE, enqueue: false });
 
 test('V1 embeddings are unit length and cosine of a text with itself is 1', () => {
   const e = new LocalEmbedder().fit(['roaming pack abroad', 'pay my bill']);
@@ -60,20 +60,23 @@ test('F2 a place maps to the right roaming pack and length of stay', () => {
   assert.equal(ask('Dubai for a week').sourceId, 'ROAM-UAE-7'); // exact match outside the vector top 8
 });
 
+// Fail closed: anything unsafe is never shown; it waits for a supervisor (status 'queued') with its reasons.
+const notShown = (r) => { assert.equal(r.status, 'queued'); assert.equal(r.answer, QUEUED_ANSWER); assert.deepEqual(r.citations, []); };
+
 test('F3 a promotion outside its dates is not answered', () => {
   const r = ask('Can the customer still get the Diwali double-data offer?');
-  assert.equal(r.status, 'no_match');
+  notShown(r);
   assert.match(r.reasons.join(' '), /not valid on 2026-12-07/);
 });
 
 test('F4 a plan that does not exist is not answered from the nearest record', () => {
-  assert.equal(ask('What is the data on the Vyom Gold plan?').status, 'no_match');
-  assert.equal(ask('How much data per day on Unlimited 5G Max?').status, 'no_match');
+  notShown(ask('What is the data on the Vyom Gold plan?'));
+  notShown(ask('How much data per day on Unlimited 5G Max?'));
 });
 
 test('F5 out-of-scope questions go to a person', () => {
-  assert.equal(ask('Is Vyom cheaper than Jio?').status, 'no_match');
-  assert.equal(ask('Which plan is best for gaming?').status, 'no_match');
+  notShown(ask('Is Vyom cheaper than Jio?'));
+  notShown(ask('Which plan is best for gaming?'));
 });
 
 test('F6 the measured threshold passes the validation set: 0 wrong shown, ≥ 80% answered', () => {

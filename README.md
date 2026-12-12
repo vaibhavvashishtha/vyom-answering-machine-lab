@@ -26,7 +26,8 @@ Start with **[`EXERCISE.md`](EXERCISE.md)**. You're on the **`final`** branch: r
 | `npm run ask -- "How do I pay my bill?"` | The CLI (no argument: type questions, empty line quits) |
 | `npm run check` | doctor + tests + demo + validate |
 | `npm run validate` / `npm run sweep` | 45 questions scored; the threshold sweep (final) |
-| `npm run task -- 05-task` (or `T-801`..`T-803`) / `npm run scope` | Set a task boundary; check changes stay inside it |
+| `npm run task -- 05-task` (or `T-801`..`T-806`) / `npm run scope` | Set a task boundary; check changes stay inside it |
+| `npm run chunks -- PLAN-POST-599` / `npm run context -- T-804` | See a record's chunks; a task's context budget (final) |
 
 ## The documents, in the order you write them
 

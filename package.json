@@ -4,7 +4,9 @@
   "private": true,
   "description": "Vyom's Answering Machine: a grounded question-answer app (JSON data, REST backend, simple UI) built by handing a task to a coding agent.",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "doctor": "node scripts/doctor.js",
     "start": "node backend/server.js",
@@ -15,6 +17,8 @@
     "validate": "node scripts/validate.js",
     "sweep": "node scripts/sweep.js",
     "task": "node scripts/task.js",
-    "scope": "node scripts/scope-check.js"
+    "scope": "node scripts/scope-check.js",
+    "chunks": "node scripts/chunks.js",
+    "context": "node scripts/context-budget.js"
   }
 }

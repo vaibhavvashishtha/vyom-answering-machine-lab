@@ -41,17 +41,21 @@ export function readQuestion(question) {
   return { q, numbers, planType, countries, days };
 }
 
-/** Exact signals linking the question to a record (Session 7's structured lookup). */
+/**
+ * Exact signals linking the question to a record (Session 7's structured lookup):
+ * 'strong' = its id, its price with a matching plan type, or a country it covers; 'keyword' = one of its keywords.
+ */
 export function structuredMatch(facts, r) {
   const { q, numbers, planType, countries } = facts;
-  if (q.includes(r.id.toLowerCase())) return true;
-  if (r.keywords.some((k) => has(q, k))) return true;
-  if ((r.category === 'prepaid' || r.category === 'postpaid') && numbers.has(r.priceINR)) {
-    return !planType || r.category === planType;
-  }
-  if (r.category === 'roaming') return r.roaming.countries.some((c) => countries.has(c));
+  if (q.includes(r.id.toLowerCase())) return 'strong';
+  if ((r.category === 'prepaid' || r.category === 'postpaid') && numbers.has(r.priceINR) && (!planType || r.category === planType)) return 'strong';
+  if (r.category === 'roaming' && r.roaming.countries.some((c) => countries.has(c))) return 'strong';
+  if (r.keywords.some((k) => has(q, k))) return 'keyword';
   return false;
 }
+
+/** The question asks about an offer, so a matching promotion should outrank a plan. */
+export const asksForOffer = (q) => /\b(offer|promo|promotion|bonus|deal|cashback|discount)\b/i.test(q);
 
 /** The text a record is embedded as: its name, type, values and words a customer might use. */
 export function describe(r) {
@@ -70,7 +74,7 @@ export function describe(r) {
 
 /** A grounded answer: every value comes from a field, and each field is cited as id · field · version. */
 export function render(r) {
-  const cite = (field) => ({ recordId: r.id, field, version: r.version });
+  const cite = (field) => ({ recordId: r.id, field, version: r.version, name: r.name });
   const citations = [];
   const use = (field, text) => { citations.push(cite(field)); return text; };
   let answer;
